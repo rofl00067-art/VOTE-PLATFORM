@@ -1,0 +1,358 @@
+﻿
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VOTE - Online Voting</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #080d1b;
+    color: white;
+}
+
+header {
+    padding: 25px;
+    background: #111a30;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    color: #718cff;
+}
+
+.status {
+    color: #49e5a5;
+    font-size: 13px;
+}
+
+.container {
+    max-width: 750px;
+    margin: 45px auto;
+    padding: 20px;
+}
+
+h1 {
+    font-size: 36px;
+    text-align: center;
+}
+
+.subtitle {
+    text-align: center;
+    color: #8290ae;
+    margin-bottom: 35px;
+}
+
+.card {
+    background: #131e36;
+    padding: 25px;
+    border-radius: 18px;
+    margin-bottom: 22px;
+    border: 1px solid #263453;
+}
+
+.question {
+    font-size: 23px;
+    font-weight: bold;
+    margin-bottom: 22px;
+}
+
+.option {
+    display: block;
+    width: 100%;
+    padding: 17px;
+    margin: 12px 0;
+    border: 2px solid #2b3a5c;
+    background: #1b2945;
+    color: white;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 16px;
+    text-align: left;
+}
+
+.option:hover {
+    border-color: #7894ff;
+}
+
+.option.selected {
+    background: #344a83;
+    border-color: #7894ff;
+}
+
+input {
+    width: 100%;
+    padding: 15px;
+    background: #0d162b;
+    border: 1px solid #344568;
+    color: white;
+    border-radius: 10px;
+    margin: 10px 0;
+}
+
+.vote {
+    width: 100%;
+    padding: 17px;
+    background: #617fff;
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 15px;
+}
+
+.vote:hover {
+    background: #4564e5;
+}
+
+.result {
+    margin: 22px 0;
+}
+
+.bar {
+    height: 13px;
+    background: #283653;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.fill {
+    height: 100%;
+    background: linear-gradient(90deg,#617fff,#a57cff);
+    transition: width .5s;
+}
+
+.people {
+    line-height: 2.2;
+    color: #b6c5e8;
+}
+
+.total {
+    text-align: center;
+    color: #8ea4d8;
+    margin-top: 20px;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    color: #687b9f;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">⚡ VOTE</div>
+    <div class="status">● ONLINE POLL</div>
+</header>
+
+<div class="container">
+
+<h1>Голосуй за своё мнение</h1>
+<p class="subtitle">Твой голос имеет значение!</p>
+
+<div class="card">
+
+    <div class="question">
+        Какую технологию ты считаешь лучшей?
+    </div>
+
+    <input id="username" placeholder="Введи своё имя">
+
+    <button class="option" onclick="selectOption(0)">
+        💻 Программирование
+    </button>
+
+    <button class="option" onclick="selectOption(1)">
+        🤖 Искусственный интеллект
+    </button>
+
+    <button class="option" onclick="selectOption(2)">
+        🎮 Разработка игр
+    </button>
+
+    <button class="option" onclick="selectOption(3)">
+        🌐 Создание сайтов
+    </button>
+
+    <button class="vote" onclick="vote()">
+        ОТПРАВИТЬ ГОЛОС
+    </button>
+
+    <p id="message"></p>
+
+</div>
+
+<div class="card">
+
+    <h2>📊 Результаты голосования</h2>
+
+    <div id="results"></div>
+
+    <div class="total" id="total">
+        Всего голосов: 0
+    </div>
+
+</div>
+
+<div class="card">
+
+    <h2>👥 Кто проголосовал?</h2>
+
+    <div class="people" id="people">
+        Пока никто не проголосовал.
+    </div>
+
+</div>
+
+</div>
+
+<footer>
+    VOTE PLATFORM © 2026
+</footer>
+
+<script>
+
+let selected = -1;
+
+const options = [
+    "Программирование",
+    "Искусственный интеллект",
+    "Разработка игр",
+    "Создание сайтов"
+];
+
+// Демонстрационные данные для одного браузера
+let votes = JSON.parse(localStorage.getItem("votes")) || [0,0,0,0];
+
+let people = JSON.parse(localStorage.getItem("people")) || [];
+
+function selectOption(index) {
+
+    selected = index;
+
+    document.querySelectorAll(".option").forEach((button,i) => {
+        button.classList.toggle("selected", i === index);
+    });
+
+}
+
+function vote() {
+
+    let name = document.getElementById("username").value.trim();
+
+    if(name === "") {
+        alert("Введи своё имя!");
+        return;
+    }
+
+    if(selected === -1) {
+        alert("Выбери вариант ответа!");
+        return;
+    }
+
+    if(people.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+        alert("Это имя уже проголосовало!");
+        return;
+    }
+
+    votes[selected]++;
+
+    people.push({
+        name: name,
+        answer: options[selected]
+    });
+
+    localStorage.setItem("votes", JSON.stringify(votes));
+    localStorage.setItem("people", JSON.stringify(people));
+
+    document.getElementById("message").innerText =
+        "✅ Спасибо! Твой голос принят!";
+
+    document.getElementById("username").value = "";
+
+    selected = -1;
+
+    document.querySelectorAll(".option").forEach(button => {
+        button.classList.remove("selected");
+    });
+
+    updateResults();
+
+}
+
+function updateResults() {
+
+    let total = votes.reduce((a,b) => a+b,0);
+
+    let html = "";
+
+    options.forEach((option,i) => {
+
+        let percent = total > 0
+            ? Math.round(votes[i] / total * 100)
+            : 0;
+
+        html += `
+        <div class="result">
+
+            <b>${option}</b>
+
+            <span style="float:right">
+                ${percent}% (${votes[i]})
+            </span>
+
+            <div class="bar">
+                <div class="fill" style="width:${percent}%"></div>
+            </div>
+
+        </div>`;
+
+    });
+
+    document.getElementById("results").innerHTML = html;
+
+    document.getElementById("total").innerText =
+        "Всего голосов: " + total;
+
+    document.getElementById("people").innerHTML =
+        people.length
+        ? people.map((p,i) =>
+            `${i+1}. ${escapeHTML(p.name)} — ${escapeHTML(p.answer)}`
+          ).join("<br>")
+        : "Пока никто не проголосовал.";
+
+}
+
+function escapeHTML(value) {
+    return value.replace(/[&<>"']/g, c => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+    }[c]));
+}
+
+updateResults();
+
+</script>
+
+</body>
+</html>
